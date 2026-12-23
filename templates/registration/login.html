@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block body %}<h1>Log in</h1>
+<form method="post">{% csrf_token %}{{ form.as_p }}<input type="hidden" name="next" value="{{ next }}"><button>Log in</button></form><p><a href="{% url 'password_reset' %}">Forgot password?</a> · <a href="{% url 'resend' %}">Resend activation email</a></p>{% endblock %}

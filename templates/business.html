@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block body %}<div class="hero"><p>{{ b.category }} · {{ b.city }}</p><h1>{{ b.name }}</h1>
+<p>Open {{ b.opens|time:"H:i" }} to {{ b.closes|time:"H:i" }}{% if b.closed_sundays %}, closed Sundays{% endif %}{% if b.phone %} · {{ b.phone }}{% endif %}</p></div>
+<p>{{ b.description|linebreaksbr }}</p><h2>Services</h2>
+<div class="grid">{% for s in b.services.all %}<div class="card"><h3>{{ s.name }}</h3><p>{{ s.minutes }} min<br><b>{{ s.currency }} {{ s.price }}</b></p><a class="btn" href="{% url 'book' s.pk %}">Book</a></div>
+{% empty %}<p>No services yet.</p>{% endfor %}</div>
+<h2>Reviews{% if avg %} · {{ avg|floatformat:1 }} / 5{% endif %}</h2>{% for r in reviews %}<div class="card">{{ r.get_rating_display }} <b>{{ r.booking.customer.username }}</b><br>{{ r.comment }}</div>{% empty %}<p>No reviews yet.</p>{% endfor %}{% endblock %}

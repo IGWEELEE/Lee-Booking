@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block body %}<h1>My businesses</h1>
+{% for b in items %}<div class="card"><a href="{% url 'manage' b.pk %}">{{ b.name }}</a></div>{% endfor %}
+<h2>Add a business</h2><form method="post">{% csrf_token %}{{ form.as_p }}<button>Create</button></form>{% endblock %}

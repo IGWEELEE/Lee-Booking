@@ -1,0 +1,94 @@
+{% load static %}<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Velora</title><link rel="icon" href="{% static 'core/emblem.png' %}"><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#faf7f0;color:#0d1426;line-height:1.55}
+nav{background:#0d1426;padding:16px;display:flex;gap:20px;flex-wrap:wrap;align-items:center}nav b{letter-spacing:4px;font-size:1.15em}
+nav a,nav button{color:#e5cf9a;background:none;border:0;padding:0;font:inherit;text-decoration:none;cursor:pointer}
+main{max-width:960px;margin:auto;padding:20px}h1{line-height:1.2}a{color:#0d1426}
+.hero{background:linear-gradient(135deg,#0d1426,#26406e);color:#fff;border-radius:18px;padding:36px 24px}.hero p{color:#e5cf9a}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin:16px 0}
+.card{background:#fff;border:1px solid #e8dfc8;border-radius:14px;padding:18px;box-shadow:0 2px 10px #0d14260d;margin:12px 0}.grid .card{margin:0}
+input,select,textarea{font:inherit;padding:10px;border:1px solid #c9bd9c;border-radius:8px;max-width:100%}
+main button,.btn{display:inline-block;background:#0d1426;color:#fff;border:0;border-radius:8px;padding:10px 18px;font:inherit;text-decoration:none;cursor:pointer}
+.slots{display:flex;flex-wrap:wrap;gap:8px}.num{font-size:2em;font-weight:700;display:block}summary{cursor:pointer;font-weight:600}
+@media(max-width:600px){main{padding:12px}.hero{padding:24px 16px}h1{font-size:1.6em}input,select,textarea,main form .btn{width:100%;margin:4px 0}nav{gap:14px}}
+.hl{outline:4px solid #d4a94a;outline-offset:3px}#tour{position:fixed;left:12px;right:12px;bottom:12px;max-width:440px;margin:auto;background:#0d1426;color:#fff;padding:16px;border-radius:14px;z-index:9}#tour button{margin-right:8px;padding:8px 14px}
+#toasts{position:fixed;top:12px;right:12px;left:12px;max-width:380px;margin-left:auto;z-index:20}.toast{background:#1f7a4d;color:#fff;padding:12px 16px;border-radius:10px;margin-bottom:8px;box-shadow:0 4px 14px #0003;cursor:pointer;transition:opacity .4s}.toast.error{background:#b3261e}
+#tv-spot{position:fixed;z-index:30;border:3px solid #d4a94a;border-radius:10px;box-shadow:0 0 0 9999px rgba(10,16,30,.72);pointer-events:none;transition:all .25s}
+#tv-tip{position:fixed;z-index:31;width:min(340px,calc(100vw - 24px));background:#fff;color:#0d1426;border-radius:14px;padding:16px;box-shadow:0 8px 30px #0006}
+#tv-tip .x{position:absolute;top:8px;right:14px;cursor:pointer;font-size:1.3em;padding:4px}#tv-tip h4{padding-right:26px;margin:0 0 6px;font-size:1.05em}#tv-tip p{margin:0 0 12px}#tv-tip small{color:#6b6252}
+#tv-tip:before{content:"";position:absolute;left:var(--ax,50%);width:16px;height:16px;background:#fff;transform:translateX(-50%) rotate(45deg)}
+#tv-tip.below:before{top:-8px}#tv-tip.above:before{bottom:-8px}#tv-tip.none:before{display:none}
+#tv-tip button{margin-right:6px;padding:8px 14px}#tv-tip .ghost{background:#fff;color:#0d1426;border:1px solid #c9bd9c}
+footer{text-align:center;padding:30px;color:#6b6252}
+</style><nav><a href="{% url 'home' %}" style="display:flex;align-items:center;gap:10px"><img src="{% static 'core/emblem.png' %}" alt="" width="34" height="34"><b>VELORA</b></a>
+<button type="button" onclick="tour()">Help: tour this page</button>
+{% if user.is_authenticated %}<a id="nav-my" href="{% url 'my' %}">My bookings</a><a id="nav-biz" href="{% url 'workspace' %}">My business</a>
+<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button>Log out</button></form>
+{% else %}<a id="nav-login" href="{% url 'login' %}">Log in</a><a id="nav-register" href="{% url 'register' %}">Register</a>{% endif %}</nav>
+<main data-page="{{ request.resolver_match.url_name }}">{% if soon %}<div class="card" style="border-color:#d4a94a">Reminder: {{ soon.service.name }} at {{ soon.service.business.name }}, {{ soon_when }}. <a href="{% url 'my' %}">View</a></div>{% endif %}
+<div id="toasts" aria-live="polite">{% for m in messages %}<div class="toast {{ m.tags }}" role="status">{{ m }}</div>{% endfor %}</div>{% block body %}{% endblock %}</main><footer><img src="{% static 'core/logo.jpg' %}" alt="Gesture-lee" width="120" height="120" style="border-radius:16px"><br>Velora · Book. Manage. Grow.<br><small>Built by Gesture-lee</small></footer><script>
+const T={
+home:[[null,"Welcome to Velora","This short tour shows you exactly where to tap to find a business and book an appointment. You can close it at any time."],
+[".hero input[name=q]","1. Search here","Type what you need, such as barber, salon or your city."],
+[".hero button","2. Press Search","This lists the businesses that match what you typed."],
+[".hero + p","Or choose a category","Tap Salons, Barbers, Photography or Consulting to see only those."],
+[".grid .btn","3. Open a business","Each card is one business. Tap View and book to see its services and prices."],
+["#nav-register","Create your free account","You need an account to book. We email you a link to confirm your address."],
+["#nav-login","Already registered?","Log in here."],
+["#nav-my","Your bookings","After you book, come here to see, change or cancel your appointments."],
+["#nav-biz","Own a business?","Tap here to list your business, add services and staff, and receive bookings."]],
+business:[[".hero","About this business","Here you see what kind of business it is, where it is and when it is open."],
+[".grid .card h3","A service","Each card is something you can book, with how long it takes and the price."],
+[".grid .card .btn","Tap Book","Next you choose a date and a time."],
+["main h2:last-of-type","Reviews","See what other customers said about this business."]],
+book:[[null,"Booking in 4 steps","Choose a date, choose who (optional), see the free times, then tap a time."],
+["form.card input[type=date]","1. Pick a date","Past dates are not allowed."],
+["form.card select","2. Choose who (optional)","Pick a team member or leave it on Anyone available."],
+["form.card button","3. Show times","Tap this to see the free times for that day."],
+[".slots","4. Tap a time","Each button is a free time. Tapping one books it straight away, so check the date first."]],
+my:[["#rows .card","Your booking","It shows the service, the business and the time."],
+["#rows a[href*=resched]","Reschedule","Move the booking to another time. The old time is only freed once the new one is confirmed."],
+["#rows form button","Cancel","You will be asked to confirm. The business is told if you cancel."],
+["#rows a[href*='/ics/']","Add to calendar","Saves the appointment in your phone calendar."],
+["#rows a[href*=review]","Leave a review","This appears after your appointment is over."]],
+workspace:[["main form","Describe your business","Fill this in and press Create. We check every new business before customers can see it."],
+["main .card a","Your businesses","After you create one, tap its name here to manage it."]],
+manage:[["main > p a","Your public page","This is what customers see."],
+[".grid","Your numbers","Bookings left today, all upcoming bookings and your team size."],
+["main h2:nth-of-type(1)","Upcoming bookings","Every booking made with you. You can cancel one if you must."],
+["main h2:nth-of-type(2)","Services","What customers can book. Tap Edit to change a price or length."],
+["main h2:nth-of-type(3)","Your team","Staff who can take bookings at the same time."],
+["details:nth-of-type(1)","Add a service","Tap to open. Give a name, length in minutes and a price."],
+["details:nth-of-type(2)","Add a team member","Optional working hours. Leave them blank to follow business hours."],
+["details:nth-of-type(4)","Staff leave","Block days when someone is away so no one can book them."]],
+login:[["main form","Log in","Enter your username and password. New here? Tap Register at the top."]],
+register:[["main form","Create your account","Choose a username, enter a real email (we send an activation link) and a strong password."]]};
+function tour(){
+const page=document.querySelector('main').dataset.page,
+steps=(T[page]||[]).filter(s=>!s[0]||document.querySelector(s[0])?.offsetParent);
+if(!steps.length){return}
+document.getElementById('tv-tip')?.remove();document.getElementById('tv-spot')?.remove();
+const spot=document.createElement('div'),tip=document.createElement('div');spot.id='tv-spot';tip.id='tv-tip';tip.setAttribute('role','dialog');
+const back=document.createElement('div');back.id='tv-back';back.style.cssText='position:fixed;inset:0;z-index:29';document.body.append(back,spot,tip);back.onclick=()=>end();let i=0;localStorage.setItem('tour-'+page,1);
+function place(){const s=steps[i],el=s[0]&&document.querySelector(s[0]);
+if(!el){spot.style.cssText='display:none';tip.className='none';tip.style.left='50%';tip.style.top='50%';tip.style.bottom='auto';tip.style.transform='translate(-50%,-50%)';return}
+const r=el.getBoundingClientRect(),p=6;tip.style.transform='';spot.style.cssText=`left:${r.left-p}px;top:${r.top-p}px;width:${r.width+2*p}px;height:${r.height+2*p}px`;
+const h=tip.offsetHeight,w=tip.offsetWidth;
+if(r.height>innerHeight*0.6){tip.className='none';tip.style.left='50%';tip.style.top='auto';tip.style.bottom='12px';tip.style.transform='translateX(-50%)';return}
+tip.style.bottom='auto';const below=r.bottom+h+24<innerHeight||r.top<h+24;
+tip.className=below?'below':'above';
+tip.style.top=Math.min(Math.max(12,below?r.bottom+p+14:r.top-p-14-h),innerHeight-h-12)+'px';
+const l=Math.min(Math.max(12,r.left+r.width/2-w/2),innerWidth-w-12);tip.style.left=l+'px';
+tip.style.setProperty('--ax',Math.min(Math.max(24,r.left+r.width/2-l),w-24)+'px')}
+function show(){const s=steps[i],last=i==steps.length-1;
+tip.innerHTML='<span class="x" role="button" aria-label="Close tour" tabindex="0">✕</span><h4></h4><p></p><small>Step '+(i+1)+' of '+steps.length+'</small><br><br><button>'+(last?'Finish':'Next')+'</button>'+(i?'<button class="ghost">Back</button>':'')+'<button class="ghost">Skip</button>';
+tip.querySelector('h4').textContent=s[1];tip.querySelector('p').textContent=s[2];
+const bt=tip.querySelectorAll('button');bt[0].onclick=()=>last?end():(i++,show());
+if(i)bt[1].onclick=()=>(i--,show());bt[bt.length-1].onclick=end;tip.querySelector('.x').onclick=end;bt[0].focus();
+const el=s[0]&&document.querySelector(s[0]);el?.scrollIntoView({block:el.getBoundingClientRect().height>innerHeight*.6?'start':'center'});place();setTimeout(place,350)}
+function end(){back.remove();spot.remove();tip.remove();removeEventListener('resize',place);removeEventListener('scroll',place,true);removeEventListener('keydown',key)}
+function key(e){if(e.key=='Escape')end();if(e.key=='ArrowRight')tip.querySelector('button').click()}
+addEventListener('resize',place);addEventListener('scroll',place,true);addEventListener('keydown',key);show()}
+addEventListener('load',()=>{const p=document.querySelector('main').dataset.page;if(T[p]&&!localStorage.getItem('tour-'+p)&&!document.querySelector('.toast'))setTimeout(tour,700)});
+document.querySelectorAll('.toast').forEach(t=>{const h=()=>{t.style.opacity=0;setTimeout(()=>t.remove(),400)};t.onclick=h;setTimeout(h,6000)})
+</script></html>

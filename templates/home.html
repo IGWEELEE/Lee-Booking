@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block body %}<div class="hero" data-tour="Start here: search by name, city or category."><h1>Book your next appointment in minutes</h1>
+<p>Salons, barbers, photographers and consultants in one place.</p>
+<form><input name="q" value="{{ q }}" placeholder="Name, city or category" aria-label="Search"> <button class="btn">Search</button></form></div>
+<p><a href="?q=Salon">Salons</a> · <a href="?q=Barbershop">Barbers</a> · <a href="?q=Photography">Photography</a> · <a href="?q=Consulting">Consulting</a></p>
+<div class="grid" data-tour="Approved businesses appear here. Open one to book.">{% for b in items %}<div class="card"><small>{{ b.category }} · {{ b.city }}</small><h3>{{ b.name }}</h3><p>{{ b.description|truncatechars:90 }}</p><a class="btn" href="{% url 'business' b.pk %}">View and book</a></div>
+{% empty %}<p>No businesses found.</p>{% endfor %}</div>
+<div class="card"><h2> data-tour="Own a business? List it here."Own a business?</h2><p>List your services, add your team and take bookings online.</p><a class="btn" href="{% url 'workspace' %}">List your business</a></div>{% endblock %}

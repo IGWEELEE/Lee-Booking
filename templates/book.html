@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block body %}<h1>{{ s.name }}</h1><p>{{ s.business.name }} · {{ s.minutes }} min · {{ s.currency }} {{ s.price }}</p>
+<form class="card" data-tour="First choose a date and, if you like, a person.">{% if old %}<input type="hidden" name="resched" value="{{ old.pk }}"><b>Rescheduling your booking.</b> {% endif %}<label>Date <input type="date" name="date" value="{{ day|date:'Y-m-d' }}" min="{{ today|date:'Y-m-d' }}"></label>
+{% if team %}<label>With <select name="staff"><option value="">Anyone available</option>{% for p in team %}<option value="{{ p.pk }}" {% if staff_id == p.pk|stringformat:"d" %}selected{% endif %}>{{ p.name }}</option>{% endfor %}</select></label>{% endif %}
+<button>Show times</button></form>
+<form method="post" class="card" data-tour="Then tap a time to confirm your booking.">{% csrf_token %}<input type="hidden" name="date" value="{{ day|date:'Y-m-d' }}"><input type="hidden" name="staff" value="{{ staff_id }}">{% if old %}<input type="hidden" name="resched" value="{{ old.pk }}">{% endif %}
+<h3>{{ day|date:"l d F" }}</h3><p>Tap a time to confirm ({{ s.business.timezone }}).</p>
+<div class="slots">{% for t in slots %}<button name="time" value="{{ t|time:'H:i' }}">{{ t|time:"H:i" }}</button>{% empty %}No free times. Try another date.{% endfor %}</div></form>{% endblock %}
