@@ -1,6 +1,3 @@
-databases:
-  - name: velora-db
-    plan: free
 services:
   - type: web
     name: velora
@@ -9,12 +6,23 @@ services:
     buildCommand: bash build.sh
     startCommand: gunicorn velora.wsgi:application --bind 0.0.0.0:$PORT
     envVars:
-      - {key: DEBUG, value: "0"}
-      - {key: SECRET_KEY, generateValue: true}
-      - {key: DJANGO_SETTINGS_MODULE, value: velora.settings}
-      - {key: DATABASE_URL, fromDatabase: {name: velora-db, property: connectionString}}
-      - {key: DJANGO_SUPERUSER_USERNAME, sync: false}
-      - {key: DJANGO_SUPERUSER_EMAIL, sync: false}
-      - {key: DJANGO_SUPERUSER_PASSWORD, sync: false}
-      - {key: BREVO_API_KEY, sync: false}
-      - {key: DEFAULT_FROM_EMAIL, value: murozvileee@gmail.com}
+      - key: DEBUG
+        value: "0"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DJANGO_SETTINGS_MODULE
+        value: velora.settings
+      - key: DATABASE_URL
+        fromDatabase:
+          name: YOUR_EXISTING_DB_NAME
+          property: connectionString
+      - key: DJANGO_SUPERUSER_USERNAME
+        sync: false
+      - key: DJANGO_SUPERUSER_EMAIL
+        sync: false
+      - key: DJANGO_SUPERUSER_PASSWORD
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: DEFAULT_FROM_EMAIL
+        value: murozvileee@gmail.com
