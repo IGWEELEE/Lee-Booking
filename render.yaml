@@ -7,10 +7,11 @@ services:
     runtime: python
     plan: free
     buildCommand: bash build.sh
-    startCommand: gunicorn velora.wsgi
+    startCommand: gunicorn velora.wsgi:application --bind 0.0.0.0:$PORT
     envVars:
       - {key: DEBUG, value: "0"}
       - {key: SECRET_KEY, generateValue: true}
+      - {key: DJANGO_SETTINGS_MODULE, value: velora.settings}
       - {key: DATABASE_URL, fromDatabase: {name: velora-db, property: connectionString}}
       - {key: DJANGO_SUPERUSER_USERNAME, sync: false}
       - {key: DJANGO_SUPERUSER_EMAIL, sync: false}
