@@ -14,7 +14,7 @@ services:
         value: velora.settings
       - key: DATABASE_URL
         fromDatabase:
-          name: velora-db  # e.g. igweelee-db
+          name: neondb_owner  # e.g. igweelee-db
           property: connectionString
       - key: DJANGO_SUPERUSER_USERNAME
         sync: false
