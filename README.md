@@ -30,5 +30,5 @@ Run `python manage.py send_reminders` every hour (cron or a Render cron job) to 
 ## Deploy on Render
 1. Push this folder to a GitHub repository.
 2. In Render choose New > Blueprint and select the repository.
-3. Enter the admin and email (SMTP, port 587) values when asked.
+3. Enter the admin values and your Brevo API key when asked. Free Render services block SMTP, so email goes through Brevo's HTTPS API.
 Check the free plan's limits first (database expiry, blocked email ports); real clients need a paid plan.

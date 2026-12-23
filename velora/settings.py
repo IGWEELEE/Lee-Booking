@@ -37,6 +37,8 @@ if not DEBUG:
     SECURE_HSTS_SECONDS = 3600
 EMAIL_HOST = os.environ.get("EMAIL_HOST", "")
 EMAIL_BACKEND = "django.core.mail.backends." + ("smtp" if EMAIL_HOST else "console") + ".EmailBackend"
+if os.environ.get("BREVO_API_KEY"):
+    EMAIL_BACKEND = "core.brevo.BrevoBackend"
 EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
 EMAIL_PORT, EMAIL_USE_TLS, EMAIL_TIMEOUT = 587, True, 10

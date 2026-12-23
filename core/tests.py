@@ -113,3 +113,13 @@ class CoreRules(TestCase):
         self.assertIn("10:00", self.client.get(f"/api/services/{self.s.pk}/slots/?date=2027-01-05").json()["free_times"])
         Business.objects.update(approved=False)
         self.assertEqual(self.client.get(f"/api/businesses/{self.biz.pk}/").status_code, 404)
+
+    def test_brevo_backend_posts_to_api(self):
+        import os
+        from unittest import mock
+        from django.core.mail import send_mail
+        os.environ["BREVO_API_KEY"] = "k"
+        with mock.patch("urllib.request.urlopen") as u:
+            n = send_mail("Hi", "Body", "me@x.com", ["you@x.com"], connection=__import__("core.brevo", fromlist=["x"]).BrevoBackend())
+        self.assertEqual(n, 1)
+        self.assertEqual(u.call_args[0][0].full_url, "https://api.brevo.com/v3/smtp/email")
